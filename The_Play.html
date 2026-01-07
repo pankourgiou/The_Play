@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>The Clockwork Theatre</title>
+<style>
+body {
+  margin: 0;
+  font-family: Georgia, serif;
+  background: #0e0b08;
+  color: #f2e6d8;
+}
+
+#game {
+  width: 100vw;
+  height: 100vh;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+#topbar {
+  background: rgba(0,0,0,0.7);
+  padding: 10px;
+  text-align: center;
+}
+
+#bottombar {
+  background: rgba(0,0,0,0.7);
+  padding: 20px;
+  text-align: center;
+}
+
+button {
+  padding: 10px 20px;
+  font-size: 18px;
+  margin: 10px;
+  cursor: pointer;
+  background: #6b4f2a;
+  color: white;
+  border: none;
+  border-radius: 5px;
+}
+
+button:hover {
+  background: #8b6a3a;
+}
+
+#log {
+  font-style: italic;
+  margin-top: 10px;
+}
+</style>
+</head>
+<body>
+
+<div id="game">
+  <div id="topbar">
+    <h1>The Clockwork Theatre</h1>
+    <div id="chapter">Chapter 1</div>
+  </div>
+
+  <div id="bottombar">
+    <div>
+      <button onclick="press('gear')">Turn Gear</button>
+      <button onclick="press('rope')">Pull Rope</button>
+      <button onclick="press('lever')">Pull Lever</button>
+    </div>
+    <div id="log">The machine sleeps...</div>
+  </div>
+</div>
+
+<script>
+// CHANGE THIS LATER TO 12
+const totalLevels = 12;
+
+// Image list (you will add 1.jpg ... 12.jpg)
+const images = [];
+for (let i = 1; i <= totalLevels; i++) {
+  images.push(`images/${i}.jpg`);
+}
+
+// Each level has a secret activation order
+const solutions = [
+  ["gear","rope","lever"],
+  ["rope","gear","lever"],
+  ["lever","gear","rope"],
+  ["gear","lever","rope"],
+  ["rope","lever","gear"],
+  ["lever","rope","gear"],
+  ["gear","rope","lever"],
+  ["rope","gear","lever"],
+  ["lever","gear","rope"],
+  ["gear","lever","rope"],
+  ["rope","lever","gear"],
+  ["lever","rope","gear"]
+];
+
+let currentLevel = 0;
+let input = [];
+
+const game = document.getElementById("game");
+const log = document.getElementById("log");
+const chapter = document.getElementById("chapter");
+
+function loadLevel() {
+  if (currentLevel >= totalLevels) {
+    chapter.innerText = "The Grand Performance";
+    log.innerText = "The theatre lives again. The machine is complete.";
+    game.style.backgroundImage = "none";
+    return;
+  }
+
+  game.style.backgroundImage = `url('${images[currentLevel]}')`;
+  chapter.innerText = "Chapter " + (currentLevel + 1);
+  log.innerText = "The machine awaits activation...";
+  input = [];
+}
+
+function press(action) {
+  input.push(action);
+  log.innerText = "You " + action + "...";
+
+  const solution = solutions[currentLevel];
+
+  // Check so far
+  for (let i = 0; i < input.length; i++) {
+    if (input[i] !== solution[i]) {
+      input = [];
+      log.innerText = "The machine locks. Wrong sequence.";
+      return;
+    }
+  }
+
+  // Completed
+  if (input.length === solution.length) {
+    log.innerText = "The machine awakens. The stage shifts...";
+    setTimeout(() => {
+      currentLevel++;
+      loadLevel();
+    }, 1500);
+  }
+}
+
+// START
+loadLevel();
+</script>
+
+</body>
+</html>
